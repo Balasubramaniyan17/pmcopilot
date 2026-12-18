@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 340px; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    h2 { margin: 0 0 4px 0; font-size: 14px; color: #38bdf8; }
+    .sub { font-size: 11px; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
+    label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; margin-bottom: 4px; }
+    input[type="text"] { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .btn { width: 100%; padding: 8px; border: none; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 4px; }
+    .btn-primary { background: #10b981; color: #ffffff; }
+    .btn-save { background: #2563eb; color: #ffffff; }
+    .btn-sec { background: #334155; color: #e2e8f0; }
+    .status-ok { color: #34d399; font-weight: 600; }
+    .status-err { color: #f87171; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>PM Job Copilot v7.0</h2>
+  <div class="sub">Product, Program &amp; Project Manager Auto-Applier · Self-Learning Q&amp;A Memory</div>
+
+  <div class="card">
+    <label for="backendUrlInput">Server URL (AWS or Localhost)</label>
+    <input id="backendUrlInput" type="text" placeholder="https://your-aws-domain.com" />
+
+    <label for="userIdInput">Profile Sync Key (from Dashboard Header)</label>
+    <input id="userIdInput" type="text" placeholder="e.g. usr_a1b2c3d4" />
+
+    <button id="btnSaveConnection" class="btn btn-save">Save Connection &amp; Reconnect</button>
+    <div id="backendStatus" style="margin-top: 8px; font-size: 11px;">Checking connection...</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span>Auto-Fill &amp; Learn on Forms</span>
+      <input type="checkbox" id="chkAutoApply" checked />
+    </div>
+    <div class="row">
+      <span>Auto-Click Submit Button</span>
+      <input type="checkbox" id="chkAutoSubmit" />
+    </div>
+  </div>
+
+  <button id="btnRunNow" class="btn btn-primary">Tailor Resume &amp; Auto-Fill Page</button>
+  <button id="btnOpenDash" class="btn btn-sec">Open PM Job Copilot Dashboard</button>
+  <script src="popup.js"></script>
+</body>
+</html>

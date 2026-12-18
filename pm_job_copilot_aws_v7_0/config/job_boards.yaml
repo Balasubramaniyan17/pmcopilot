@@ -1,0 +1,104 @@
+search_queries:
+  - "Product Manager"
+  - "Senior Product Manager"
+  - "Technical Product Manager"
+  - "Associate Product Manager"
+  - "Program Manager"
+  - "Technical Program Manager"
+  - "Senior Program Manager"
+  - "Project Manager"
+  - "Technical Project Manager"
+  - "Senior Project Manager"
+  - "Product Owner"
+
+greenhouse:
+  - stripe
+  - databricks
+  - figma
+  - airtable
+  - anthropic
+  - scaleai
+  - brex
+  - coinbase
+  - instacart
+  - doordash
+  - robinhood
+  - chime
+  - discord
+  - cloudflare
+  - reddit
+  - pinterest
+  - airbnb
+  - lyft
+  - block
+  - toast
+  - samsara
+  - twilio
+  - okta
+  - gitlab
+  - datadog
+  - mongodb
+  - elastic
+  - hashicorp
+  - intercom
+  - hubspot
+  - zendesk
+  - asana
+  - dropbox
+  - duolingo
+  - affirm
+  - klarna
+  - gusto
+  - rippling
+  - plaid
+  - flexport
+  - andurilindustries
+  - xai
+  - waymo
+  - rivian
+  - lucidmotors
+  - nuro
+
+ashby:
+  - openai
+  - perplexity
+  - ramp
+  - notion
+  - linear
+  - vercel
+  - cursor
+  - vanta
+  - deel
+  - clay
+  - harvey
+  - elevenlabs
+  - cohere
+  - mistral
+  - modal
+  - supabase
+  - posthog
+  - retool
+  - loom
+  - coda
+  - watershed
+  - benchling
+  - mercury
+  - gusto
+  - ashby
+
+lever:
+  - netflix
+  - spotify
+  - palantir
+  - mistral
+  - plaid
+  - coursera
+  - zendesk
+  - eventbrite
+  - matchgroup
+  - wealthfront
+  - yelp
+  - box
+  - atlassian
+  - canva
+  - shopify
