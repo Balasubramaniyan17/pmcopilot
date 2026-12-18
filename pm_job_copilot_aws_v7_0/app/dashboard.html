@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Job Copilot v7.0 — Product, Program &amp; Project Manager Job Feed &amp; Auto-Applier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 border border-emerald-500/50 text-emerald-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+    <span id="toastMessage" class="text-xs font-medium leading-relaxed">Ready</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/75 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-600/20 text-xs">
+          PM
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base font-bold tracking-tight text-white">PM Job Copilot v7.0</h1>
+            <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              Product · Program · Project Managers
+            </span>
+            <span id="resumeUploadedStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Step 1: Set Up Profile &amp; Resume
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Live &le;24h PM/PgM/PjM Job Scraper · Fill Details Once + Self-Learning Chrome Extension · Bring Your Own OpenAI Key
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Multi-User Workspace Sync Key -->
+        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1">
+          <span class="text-[10px] font-mono uppercase text-slate-400">Sync Key:</span>
+          <input id="workspaceUserIdInput" type="text" class="w-28 bg-transparent text-[11px] font-mono text-emerald-300 focus:outline-none" title="Your personal isolated workspace key" />
+          <button id="btnCopySyncKey" type="button" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Copy</button>
+          <button id="btnSwitchSyncKey" type="button" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-600/80 hover:bg-blue-500 text-white cursor-pointer">Load</button>
+        </div>
+        <span id="lastPollTelemetryBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+          Last 24h Scrape: Waiting...
+        </span>
+        <button id="btnPollNow" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow shadow-blue-600/30 transition cursor-pointer">
+          &#x21bb; Scrape Fresh &le;24h PM Jobs
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-[1600px] mx-auto px-4 flex items-center gap-2 border-t border-slate-800/60 pt-2 pb-2 overflow-x-auto">
+      <button type="button" data-tab="tabQueue" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">
+        1. Live 24h PM / PgM / PjM Feed
+      </button>
+      <button type="button" data-tab="tabResume" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer">
+        2. My Profile (Fill Once) &amp; Base Resume
+      </button>
+      <button type="button" data-tab="tabExtension" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-emerald-300 border border-emerald-500/30 hover:bg-slate-800 cursor-pointer">
+        3. Chrome Extension &amp; Self-Learning Memory
+      </button>
+      <button type="button" data-tab="tabSettings" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer">
+        4. Your OpenAI / Anthropic API Key
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 py-4 flex-1 flex flex-col gap-4">
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Active PM/PgM/PjM Jobs (&le;24h)</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiTotalJobs" class="text-2xl font-bold text-white">0</span>
+          <span class="text-[11px] font-mono text-emerald-400">Live Multi-Board</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Your Base Resume</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiResumeFilename" class="text-sm font-bold text-emerald-300 truncate">Not Uploaded Yet</span>
+          <span id="kpiResumeChars" class="text-[11px] font-mono text-slate-400">Tab 2</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Your LLM API Key</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiLlmStatus" class="text-sm font-bold text-blue-300">Checking...</span>
+          <span class="text-[11px] font-mono text-slate-400">Per-User Isolated</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Saved Auto-Fill Answers</div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiMemoryCount" class="text-2xl font-bold text-emerald-300">0</span>
+          <span class="text-[11px] font-mono text-slate-400">Profile + Learned</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE 24H JOB FEED & 4-STEP LLM INSPECTOR -->
+    <section id="tabQueue" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Product, Program &amp; Project Manager Jobs (&le;24h)</h2>
+            <p id="queueCountSummary" class="text-[11px] text-slate-400">Showing fresh PM, Program Manager &amp; Project Manager openings</p>
+          </div>
+          <span id="queueVisibleBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">0 / 0</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="jobSearchInput" type="text" placeholder="Filter by title, company, or location..." class="sm:col-span-5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500" />
+          <select id="roleTrackFilterSelect" class="sm:col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All PM Tracks</option>
+            <option value="product">Product Manager</option>
+            <option value="program">Program Manager</option>
+            <option value="project">Project Manager</option>
+          </select>
+          <select id="providerFilterSelect" class="sm:col-span-4 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All Job Boards</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="greenhouse">Greenhouse</option>
+            <option value="ashby">Ashby</option>
+            <option value="lever">Lever</option>
+            <option value="workday">Workday</option>
+            <option value="yc">YC Portals</option>
+            <option value="global">Workable / BuiltIn / Global</option>
+          </select>
+        </div>
+
+        <div id="jobListContainer" class="flex flex-col gap-2 max-h-[680px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div id="jobInspectorCard" class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
+        <div class="text-xs text-slate-400 p-6 text-center">Select any job on the left to inspect its JD, tailor your resume, or launch it with the Chrome Auto-Applier Extension.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ONE-TIME PROFILE SETUP + BASE RESUME -->
+    <section id="tabResume" class="tab-panel hidden flex flex-col gap-4">
+      <!-- One-Time Profile Setup Form -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Fill Your Application Details Once (Auto-Syncs to Chrome Extension)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Enter your details below once. Every field automatically syncs into your private Auto-Fill Memory Bank so the Chrome Extension fills forms immediately—and keeps learning any new questions you answer on future applications.
+            </p>
+          </div>
+          <button id="btnSaveCandidateProfile" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+            Save Profile &amp; Sync Auto-Fill Memory
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">First Name</label>
+            <input id="prof_first_name" type="text" placeholder="Jane" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Last Name</label>
+            <input id="prof_last_name" type="text" placeholder="Doe" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Email Address</label>
+            <input id="prof_email" type="email" placeholder="jane.doe@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Phone Number</label>
+            <input id="prof_phone" type="text" placeholder="(555) 123-4567" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">City</label>
+            <input id="prof_city" type="text" placeholder="San Francisco" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">State / Province</label>
+            <input id="prof_state" type="text" placeholder="California" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Postal / Zip Code</label>
+            <input id="prof_zip_code" type="text" placeholder="94105" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Country</label>
+            <input id="prof_country" type="text" placeholder="United States" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">LinkedIn URL</label>
+            <input id="prof_linkedin" type="text" placeholder="https://linkedin.com/in/janedoe" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Portfolio / Website URL</label>
+            <input id="prof_portfolio" type="text" placeholder="https://janedoe.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Current Company</label>
+            <input id="prof_current_company" type="text" placeholder="Acme Corp" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Current Job Title</label>
+            <input id="prof_current_title" type="text" placeholder="Senior Product Manager" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">Years of Experience</label>
+            <input id="prof_years_experience" type="text" placeholder="6" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Authorized to Work in Country?</label>
+            <select id="prof_authorized_to_work" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+              <option value="">-- Select --</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Require Visa Sponsorship?</label>
+            <select id="prof_require_sponsorship" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+              <option value="">-- Select --</option>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Visa / Sponsorship Details</label>
+            <input id="prof_visa_status" type="text" placeholder="e.g. US Citizen / Green Card / H-1B / F-1 OPT" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">Desired Salary / Compensation</label>
+            <input id="prof_desired_salary" type="text" placeholder="$160,000 - $185,000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Notice Period / Start Date</label>
+            <input id="prof_notice_period" type="text" placeholder="2 weeks" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Open to Relocate / Hybrid / Onsite?</label>
+            <select id="prof_relocate_or_onsite" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+              <option value="">-- Select --</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">How Did You Hear About Us?</label>
+            <input id="prof_how_did_you_hear" type="text" placeholder="LinkedIn" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">University / School</label>
+            <input id="prof_education_school" type="text" placeholder="University Name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Highest Degree</label>
+            <input id="prof_education_degree" type="text" placeholder="MBA / B.S. Computer Science" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Graduation Year</label>
+            <input id="prof_education_grad_year" type="text" placeholder="2022" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Pronouns (Optional)</label>
+            <input id="prof_pronouns" type="text" placeholder="e.g. She/Her, He/Him, They/Them" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Base Resume Upload -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4">
+        <div class="border-b border-slate-800 pb-3">
+          <h2 class="text-base font-bold text-white">Upload Your Base Resume (Source of Truth for Tailoring)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Upload your PDF, DOCX, or TXT resume. Your resume is stored strictly under your private Workspace Sync Key and modified per JD using your own OpenAI/Anthropic key.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+            <label class="text-xs font-semibold text-slate-200">Select Resume File (.pdf, .docx, .txt, .md)</label>
+            <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt,.md,.tex" class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer" />
+            <button id="btnUploadResume" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+              Upload &amp; Parse Base Resume
+            </button>
+
+            <div class="border-t border-slate-800 pt-3 mt-1 flex flex-col gap-2">
+              <div class="text-xs font-semibold text-slate-300">Or Paste / Edit Your Base Resume Text:</div>
+              <textarea id="rawResumeTextarea" rows="12" placeholder="Upload a PDF/DOCX above or paste your full resume text here..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+              <button id="btnSaveRawResumeText" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer">
+                Save Edited Resume Text
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+            <h3 class="text-xs font-bold uppercase font-mono text-emerald-400">Parsed Contact &amp; Section Structure</h3>
+            <div id="parsedResumeSummaryBox" class="text-xs text-slate-300 space-y-2 font-mono bg-slate-900/90 p-3 rounded-lg border border-slate-800 max-h-[460px] overflow-y-auto">
+              No resume uploaded yet. Upload your PDF/DOCX on the left.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHROME EXTENSION + SELF-LEARNING MEMORY -->
+    <section id="tabExtension" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white">Chrome Extension Auto-Applier + Self-Learning Q&amp;A Memory</h2>
+        <p class="text-xs text-slate-400 mt-1">
+          Works across Workday, Greenhouse, Lever, Ashby, LinkedIn, SmartRecruiters, Workable, BambooHR, and custom ATS forms. Auto-fills from your one-time Profile Setup Form AND automatically learns every new question you answer while applying.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+          <div class="text-xs font-mono uppercase text-blue-400">Step 1 — Load Unpacked Extension</div>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Open Chrome and go to <code class="text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded">chrome://extensions</code></li>
+            <li>Enable <strong>Developer mode</strong> (top-right).</li>
+            <li>Click <strong>Load unpacked</strong> and select the <code class="text-blue-300">chrome_extension</code> folder.</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+          <div class="text-xs font-mono uppercase text-emerald-400">Step 2 — Connect Extension to This Server</div>
+          <p class="text-xs text-slate-400">Click the extension icon in Chrome and paste these two values:</p>
+          <div class="text-[11px] font-mono bg-slate-900 border border-slate-800 rounded-lg p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">Server URL:</span>
+              <span id="extServerUrlDisplay" class="text-emerald-300 truncate"></span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-400">Sync Key:</span>
+              <span id="extSyncKeyDisplay" class="text-blue-300 truncate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+          <div class="text-xs font-mono uppercase text-purple-400">Step 3 — Auto-Fill &amp; Auto-Learn</div>
+          <ul class="text-xs text-slate-300 space-y-1 list-disc list-inside leading-relaxed">
+            <li>Tailors &amp; attaches your 1-page PDF resume automatically.</li>
+            <li>Fills every field using your Profile Form + Learned Memory.</li>
+            <li>Whenever you type an answer to a new question, it saves it here automatically for all future applications.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-3 mt-1">
+        <div>
+          <h3 class="text-xs font-bold uppercase font-mono text-emerald-400">Your Self-Learning Application Q&amp;A Memory Bank</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Populated from both your One-Time Profile Setup Form and answers learned automatically by the Chrome Extension. Add or edit any custom Q&amp;A pair below:
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="newMemQuestion" type="text" placeholder="Application question (e.g. What are your salary expectations?)" class="sm:col-span-5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input id="newMemAnswer" type="text" placeholder="Your saved answer (e.g. $170,000)" class="sm:col-span-5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <button id="btnAddMemPair" type="button" class="sm:col-span-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+            + Save Q&amp;A
+          </button>
+        </div>
+        <div id="learnedMemoryListBox" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PER-USER OPENAI / ANTHROPIC API KEY -->
+    <section id="tabSettings" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white">Bring Your Own OpenAI / Anthropic API Key</h2>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Your API key is stored privately under your Workspace Sync Key and used only to tailor your resume and answer open-ended job application questions.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="font-mono uppercase text-blue-400 font-bold">LLM Configuration</div>
+          <div>
+            <label class="block text-slate-400 mb-1">Provider</label>
+            <select id="settingLlmProvider" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+              <option value="openai">OpenAI (Recommended)</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Model Name</label>
+            <input id="settingLlmModel" type="text" value="gpt-4o-mini" placeholder="gpt-4o-mini or gpt-4o" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-400">OpenAI API Key</label>
+              <span id="openaiKeySavedBadge" class="text-[10px] font-mono text-slate-500">Not set</span>
+            </div>
+            <input id="settingOpenaiKey" type="password" placeholder="sk-..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-400">Anthropic API Key (Optional)</label>
+              <span id="anthropicKeySavedBadge" class="text-[10px] font-mono text-slate-500">Not set</span>
+            </div>
+            <input id="settingAnthropicKey" type="password" placeholder="sk-ant-..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow cursor-pointer">
+            Save My API Key &amp; Settings
+          </button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="font-mono uppercase text-emerald-400 font-bold">Optional Polling &amp; Telegram Alerts</div>
+          <div>
+            <label class="block text-slate-400 mb-1">Poll Interval (Minutes)</label>
+            <input id="settingPollInterval" type="number" min="5" max="120" value="10" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Telegram Bot Token (Optional)</label>
+            <input id="settingTelegramToken" type="password" placeholder="123456:ABC-DEF..." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Telegram Chat ID (Optional)</label>
+            <input id="settingTelegramChatId" type="text" placeholder="Optional chat ID" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+          </div>
+          <button id="btnTestTelegram" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+            Send Test Telegram Alert
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const IS_CONNECTED_BACKEND = Boolean(window.location && /^https?:$/i.test(window.location.protocol));
+
+    const PROFILE_FIELD_KEYS = [
+      "first_name", "last_name", "email", "phone", "city", "state", "zip_code", "country",
+      "linkedin", "portfolio", "current_company", "current_title", "years_experience",
+      "authorized_to_work", "require_sponsorship", "visa_status", "desired_salary",
+      "notice_period", "relocate_or_onsite", "how_did_you_hear",
+      "education_school", "education_degree", "education_grad_year", "pronouns"
+    ];
+
+    function getUserId() {
+      let uid = localStorage.getItem("pm_copilot_user_id");
+      if (!uid) {
+        uid = "usr_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("pm_copilot_user_id", uid);
+      }
+      return uid;
+    }
+
+    function setUserId(newUid) {
+      const clean = String(newUid || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64);
+      if (!clean) return;
+      localStorage.setItem("pm_copilot_user_id", clean);
+      syncUserKeyDisplays();
+    }
+
+    function syncUserKeyDisplays() {
+      const uid = getUserId();
+      const inp = document.getElementById("workspaceUserIdInput");
+      if (inp) inp.value = uid;
+      const extUrl = document.getElementById("extServerUrlDisplay");
+      if (extUrl) extUrl.textContent = window.location.origin;
+      const extKey = document.getElementById("extSyncKeyDisplay");
+      if (extKey) extKey.textContent = uid;
+    }
+
+    const state = {
+      jobs: [],
+      selectedJobId: null,
+      searchQuery: "",
+      roleTrackFilter: "ALL",
+      providerFilter: "ALL",
+      candidateProfile: {},
+      profileFormLoaded: false,
+      answerMemory: [],
+      uploadedResume: { has_resume: false, filename: "", raw_text: "", contact: {}, sections: [] }
+    };
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const text = document.getElementById("toastMessage");
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add("hidden"), 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatAgeHours(postedAt, discoveredAt) {
+      const refIso = postedAt || discoveredAt;
+      if (!refIso) return "recent";
+      const ts = new Date(refIso).getTime();
+      if (isNaN(ts)) return "recent";
+      const diffMin = Math.max(1, Math.round((Date.now() - ts) / 60000));
+      if (diffMin < 60) return `${diffMin}m ago`;
+      return `${(diffMin / 60).toFixed(1)}h ago`;
+    }
+
+    async function apiRequest(path, options = {}) {
+      if (!IS_CONNECTED_BACKEND) throw new Error("Server not connected");
+      const headers = Object.assign({}, options.headers || {}, { "X-User-Id": getUserId() });
+      return fetch(window.location.origin + path, Object.assign({}, options, { headers }));
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderJobList();
+      renderJobInspector();
+      renderResumeTab();
+      renderMemoryBank();
+    }
+
+    function renderKpis() {
+      document.getElementById("kpiTotalJobs").textContent = String(state.jobs.length);
+      document.getElementById("kpiMemoryCount").textContent = String((state.answerMemory || []).length);
+      const resBadge = document.getElementById("resumeUploadedStatusBadge");
+      if (state.uploadedResume.has_resume) {
+        document.getElementById("kpiResumeFilename").textContent = state.uploadedResume.filename || "Uploaded Resume";
+        document.getElementById("kpiResumeChars").textContent = `${(state.uploadedResume.raw_text || "").length} chars`;
+        resBadge.textContent = `✓ Resume Ready: ${state.uploadedResume.filename || "Uploaded"}`;
+        resBadge.className = "text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else {
+        document.getElementById("kpiResumeFilename").textContent = "Not Uploaded Yet";
+        document.getElementById("kpiResumeChars").textContent = "Upload in Tab 2";
+        resBadge.textContent = "Step 1: Set Up Profile & Resume";
+        resBadge.className = "text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      }
+    }
+
+    function getFilteredJobs() {
+      const q = state.searchQuery.toLowerCase().trim();
+      const prov = state.providerFilter;
+      const track = state.roleTrackFilter;
+      const list = state.jobs.filter(j => {
+        const titleLow = (j.title || "").toLowerCase();
+        if (track === "product" && !/(product\s*manager|product\s*owner|product\s*management|\bapm\b|\bgpm\b|head of product|director of product|vp of product)/i.test(titleLow)) return false;
+        if (track === "program" && !/(program\s*manager|program\s*management|\btpm\b)/i.test(titleLow)) return false;
+        if (track === "project" && !/(project\s*manager|project\s*management|scrum\s*master|delivery\s*manager|\bpmo\b)/i.test(titleLow)) return false;
+
+        if (prov !== "ALL") {
+          const p = (j.provider || "").toLowerCase();
+          if (prov === "global") {
+            if (!["builtin", "remotive", "himalayas", "jobicy", "themuse", "workable", "smartrecruiters", "arbeitnow", "ats_search"].includes(p)) return false;
+          } else if (p !== prov) {
+            return false;
+          }
+        }
+        if (q) {
+          const hay = `${j.company || ""} ${j.title || ""} ${j.location || ""} ${j.provider || ""} ${j.description || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return list.sort((a, b) => {
+        const tsB = new Date(b.posted_at || b.discovered_at || 0).getTime();
+        const tsA = new Date(a.posted_at || a.discovered_at || 0).getTime();
+        if (tsB !== tsA) return tsB - tsA;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+    }
+
+    function renderJobList() {
+      const container = document.getElementById("jobListContainer");
+      const filtered = getFilteredJobs();
+      document.getElementById("queueVisibleBadge").textContent = `${filtered.length} / ${state.jobs.length}`;
+      document.getElementById("queueCountSummary").textContent =
+        `Listing ${filtered.length} matching PM / Program / Project Manager roles (${state.jobs.length} total <=24h)`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 p-6 text-center border border-dashed border-slate-800 rounded-xl">
+          ${state.jobs.length === 0
+            ? "Scraping fresh Product, Program & Project Manager jobs posted in the last 24 hours... Click 'Scrape Fresh <=24h PM Jobs' above or wait a moment."
+            : "No jobs match your current search/track filter."}
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(job => {
+        const isSelected = job.id === state.selectedJobId;
+        const borderCls = isSelected ? "border-blue-500 bg-blue-950/30" : "border-slate-800 bg-slate-950/70 hover:border-slate-700";
+        const ageLabel = formatAgeHours(job.posted_at, job.discovered_at);
+        const isTailored = Boolean(job.pdf_path && job.tailored_summary);
+        const statusPill = isTailored
+          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Tailored</span>`
+          : `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${job.fit_score || 85}% Fit</span>`;
+
+        return `
+          <button type="button" data-job-id="${job.id}" class="job-row-btn text-left w-full p-3 rounded-xl border transition flex flex-col gap-1 cursor-pointer ${borderCls}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-mono text-slate-400">#${job.id}</span>
+                <span class="text-xs font-bold text-white">${escapeHtml(job.company)}</span>
+                <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">${escapeHtml(job.provider)}</span>
+                <span class="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/20">${ageLabel}</span>
+              </div>
+              ${statusPill}
+            </div>
+            <div class="text-xs font-medium text-slate-200">${escapeHtml(job.title)}</div>
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>${escapeHtml(job.location || "United States / Remote")}</span>
+              <span class="font-mono text-[10px] text-blue-400">Inspect &amp; Apply &rarr;</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".job-row-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedJobId = Number(btn.getAttribute("data-job-id"));
+          renderJobList();
+          renderJobInspector();
+        });
+      });
+    }
+
+    function renderJobInspector() {
+      const container = document.getElementById("jobInspectorCard");
+      const job = state.jobs.find(j => j.id === state.selectedJobId) || state.jobs[0];
+      if (!job) {
+        container.innerHTML = `<div class="text-xs text-slate-400 p-8 text-center">No job selected yet.</div>`;
+        return;
+      }
+      state.selectedJobId = job.id;
+
+      const steps = job.llm_steps || {};
+      const kwList = Array.isArray(steps.extracted_keywords) ? steps.extracted_keywords : [];
+      const kwBadges = kwList.length > 0
+        ? kwList.map(k => `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${escapeHtml(k)}</span>`).join("")
+        : `<span class="text-xs text-slate-400">Click "Tailor Resume with LLM" to extract JD keywords and modify your uploaded resume.</span>`;
+
+      const modifiedBullets = Array.isArray(job.tailored_bullets) && job.tailored_bullets.length > 0
+        ? job.tailored_bullets.map(b => `<li class="text-xs text-slate-200 leading-relaxed bg-slate-950 p-2.5 rounded-lg border border-slate-800">${escapeHtml(b)}</li>`).join("")
+        : `<li class="text-xs text-slate-400 italic">Not tailored yet. Upload your resume in Tab 2 and click "Tailor Resume with LLM".</li>`;
+
+      const pdfDownloadLink = job.pdf_path
+        ? `<a href="/api/jobs/${job.id}/pdf?user_id=${encodeURIComponent(getUserId())}" target="_blank" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30">
+            &#x1F4C4; View Tailored PDF
+          </a>`
+        : "";
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">${escapeHtml(job.provider)}</span>
+              <span class="text-xs font-mono text-emerald-400">Posted ${formatAgeHours(job.posted_at, job.discovered_at)}</span>
+            </div>
+            <h3 class="text-base font-bold text-white mt-1">${escapeHtml(job.company)} — ${escapeHtml(job.title)}</h3>
+            <p class="text-xs text-slate-400">${escapeHtml(job.location)} · <a href="${escapeHtml(job.url)}" target="_blank" class="text-blue-400 underline">Direct Job URL</a></p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnRunLlmTailor" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow transition cursor-pointer">
+              &#x2728; Tailor Resume with LLM
+            </button>
+            <button id="btnOpenInNormalChrome" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+              &#x1F680; Open Job &amp; Auto-Apply
+            </button>
+            ${pdfDownloadLink}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-mono uppercase text-blue-400 mb-1">Step 1 — JD Scope Analysis</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(steps.jd_scope || "Analyzes the job description below to identify PM/Program/Project scope and key competencies.")}</p>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-mono uppercase text-emerald-400 mb-1">Step 2 — Extracted JD Keywords</div>
+            <div class="flex flex-wrap gap-1.5 mt-1">${kwBadges}</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase text-purple-400">Step 3 — Tailored Resume Preview for ${escapeHtml(job.company)}</span>
+            <span class="text-[11px] font-mono text-slate-400">Engine: ${escapeHtml(job.llm_provider_used || "Ready")}</span>
+          </div>
+          <ul class="flex flex-col gap-1.5 mt-1">${modifiedBullets}</ul>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400 mb-1">Scraped Job Description</div>
+          <div class="text-xs text-slate-300 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-line font-mono">${escapeHtml(job.description || "No description text.")}</div>
+        </div>
+      `;
+
+      const btnTailor = document.getElementById("btnRunLlmTailor");
+      if (btnTailor) {
+        btnTailor.addEventListener("click", async () => {
+          btnTailor.disabled = true;
+          btnTailor.textContent = "Tailoring Resume...";
+          try {
+            const resp = await apiRequest(`/api/jobs/${job.id}/retailor`, { method: "POST" });
+            const data = await resp.json();
+            if (!resp.ok) {
+              showToast(data.detail || "Upload your base resume in Tab 2 first!");
+            } else if (data.job) {
+              const idx = state.jobs.findIndex(j => j.id === job.id);
+              if (idx !== -1) state.jobs[idx] = data.job;
+              showToast(`Tailored your resume for ${job.company}!`);
+            }
+          } catch (e) {
+            showToast("Error tailoring resume: " + e.message);
+          } finally {
+            btnTailor.disabled = false;
+            btnTailor.textContent = "✨ Tailor Resume with LLM";
+            renderAll();
+          }
+        });
+      }
+
+      const btnOpen = document.getElementById("btnOpenInNormalChrome");
+      if (btnOpen) {
+        btnOpen.addEventListener("click", async () => {
+          btnOpen.disabled = true;
+          btnOpen.textContent = "Preparing & Opening...";
+          try {
+            const resp = await apiRequest(`/api/jobs/${job.id}/open-for-extension`, { method: "POST" });
+            const data = await resp.json();
+            if (data.job) {
+              const idx = state.jobs.findIndex(j => j.id === job.id);
+              if (idx !== -1) state.jobs[idx] = data.job;
+            }
+            window.open(job.url, "_blank");
+            showToast(`Opened ${job.company}! Your Chrome Extension will auto-fill the form and learn any new answers.`);
+          } catch (e) {
+            window.open(job.url, "_blank");
+          } finally {
+            btnOpen.disabled = false;
+            btnOpen.textContent = "🚀 Open Job & Auto-Apply";
+            renderAll();
+          }
+        });
+      }
+    }
+
+    function populateProfileForm(prof) {
+      if (!prof || state.profileFormLoaded) return;
+      PROFILE_FIELD_KEYS.forEach(k => {
+        const el = document.getElementById("prof_" + k);
+        if (el && prof[k] !== undefined) el.value = prof[k];
+      });
+      state.profileFormLoaded = true;
+    }
+
+    function renderResumeTab() {
+      const box = document.getElementById("parsedResumeSummaryBox");
+      const ta = document.getElementById("rawResumeTextarea");
+      if (!state.uploadedResume.has_resume) {
+        box.innerHTML = `<div class="text-amber-300">No base resume uploaded yet. Upload your PDF, DOCX, or TXT resume on the left.</div>`;
+        return;
+      }
+      if (ta && !ta.dataset.userEdited) {
+        ta.value = state.uploadedResume.raw_text || "";
+      }
+      const c = state.uploadedResume.contact || {};
+      const secs = state.uploadedResume.sections || [];
+      box.innerHTML = `
+        <div><strong class="text-white">Source File:</strong> ${escapeHtml(state.uploadedResume.filename)} (${(state.uploadedResume.raw_text || "").length} chars)</div>
+        <div><strong class="text-white">Extracted Contact:</strong> ${escapeHtml(c.name || "")} | ${escapeHtml(c.email || "")} | ${escapeHtml(c.phone || "")} | ${escapeHtml(c.linkedin || "")}</div>
+        <div class="pt-2 border-t border-slate-800"><strong class="text-emerald-300">Detected Resume Sections (${secs.length}):</strong></div>
+        ${secs.map(s => `
+          <div class="bg-slate-950 p-2.5 rounded border border-slate-800 mt-1.5">
+            <div class="text-blue-300 font-bold">${escapeHtml(s.heading)} (${(s.lines || []).length} lines)</div>
+            <div class="text-slate-300 text-[11px] mt-1 space-y-1">${(s.lines || []).map(l => `<div>• ${escapeHtml(l)}</div>`).join("")}</div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderMemoryBank() {
+      const box = document.getElementById("learnedMemoryListBox");
+      if (!box) return;
+      const items = state.answerMemory || [];
+      if (items.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400">No saved Q&amp;A pairs yet. Fill out your Profile in Tab 2 or apply to a job with the Chrome Extension to start building your memory bank.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-blue-300">${escapeHtml(item.question)}</div>
+            <div class="text-xs font-mono text-emerald-300 break-words">${escapeHtml(item.answer)}</div>
+          </div>
+          <button type="button" data-del-q="${escapeHtml(item.question)}" class="del-mem-btn text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white shrink-0 cursor-pointer">✕</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".del-mem-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const q = btn.getAttribute("data-del-q");
+          const resp = await apiRequest("/api/memory/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q })
+          });
+          if (resp.ok) {
+            await syncFromBackend();
+            showToast("Removed Q&A entry.");
+          }
+        });
+      });
+    }
+
+    async function loadSettingsOnce() {
+      if (!IS_CONNECTED_BACKEND) return;
+      try {
+        const resp = await apiRequest("/api/settings");
+        if (!resp.ok) return;
+        const s = await resp.json();
+        document.getElementById("settingLlmProvider").value = s.llm_provider || "openai";
+        document.getElementById("settingLlmModel").value = s.llm_model || "gpt-4o-mini";
+        document.getElementById("settingPollInterval").value = s.poll_interval_minutes || 10;
+        document.getElementById("settingTelegramChatId").value = s.telegram_chat_id || "";
+        document.getElementById("openaiKeySavedBadge").textContent = s.has_openai_key ? `✓ Saved (${s.openai_key_hint})` : "Not set";
+        document.getElementById("openaiKeySavedBadge").className = s.has_openai_key ? "text-[10px] font-mono text-emerald-400" : "text-[10px] font-mono text-slate-500";
+        document.getElementById("anthropicKeySavedBadge").textContent = s.has_anthropic_key ? `✓ Saved (${s.anthropic_key_hint})` : "Not set";
+        document.getElementById("anthropicKeySavedBadge").className = s.has_anthropic_key ? "text-[10px] font-mono text-emerald-400" : "text-[10px] font-mono text-slate-500";
+      } catch (e) {}
+    }
+
+    async function syncFromBackend() {
+      if (!IS_CONNECTED_BACKEND) return;
+      try {
+        const [stResp, jobsResp, profResp] = await Promise.all([
+          apiRequest("/api/poll/status"),
+          apiRequest("/api/jobs"),
+          apiRequest("/api/profile")
+        ]);
+        if (stResp.ok) {
+          const st = await stResp.json();
+          const ranAt = st.last_run_at ? (st.last_run_at.split("T")[1] || "").slice(0, 8) : "Running...";
+          document.getElementById("lastPollTelemetryBadge").textContent =
+            `Last 24h Scrape: ${ranAt} (${st.total_in_db || 0} active PM jobs)`;
+          document.getElementById("kpiLlmStatus").textContent = st.llm_configured
+            ? `Connected (${st.llm_provider}:${st.llm_model})`
+            : "Add API Key in Tab 4";
+        }
+        if (jobsResp.ok) {
+          const raw = await jobsResp.json();
+          state.jobs = Array.isArray(raw) ? raw : (raw.jobs || []);
+          if (state.jobs.length > 0 && !state.jobs.some(j => j.id === state.selectedJobId)) {
+            state.selectedJobId = state.jobs[0].id;
+          }
+        }
+        if (profResp.ok) {
+          const pData = await profResp.json();
+          if (pData.uploaded_resume) state.uploadedResume = pData.uploaded_resume;
+          if (pData.candidate_profile) {
+            state.candidateProfile = pData.candidate_profile;
+            populateProfileForm(pData.candidate_profile);
+          }
+          if (Array.isArray(pData.answer_memory)) state.answerMemory = pData.answer_memory;
+        }
+        renderAll();
+      } catch (e) {
+        console.warn("Backend sync warning:", e);
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(target).classList.remove("hidden");
+        document.querySelectorAll(".nav-tab-btn").forEach(b => {
+          b.className = "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer";
+        });
+        btn.className = "nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer";
+      });
+    });
+
+    // Workspace Sync Key buttons
+    document.getElementById("btnCopySyncKey").addEventListener("click", () => {
+      navigator.clipboard.writeText(getUserId());
+      showToast(`Copied Sync Key (${getUserId()})! Paste it into the Chrome Extension popup.`);
+    });
+
+    document.getElementById("btnSwitchSyncKey").addEventListener("click", async () => {
+      const val = document.getElementById("workspaceUserIdInput").value;
+      setUserId(val);
+      state.profileFormLoaded = false;
+      await loadSettingsOnce();
+      await syncFromBackend();
+      showToast(`Switched workspace to Sync Key: ${getUserId()}`);
+    });
+
+    // Filters
+    document.getElementById("jobSearchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderJobList();
+    });
+    document.getElementById("roleTrackFilterSelect").addEventListener("change", e => {
+      state.roleTrackFilter = e.target.value;
+      renderJobList();
+    });
+    document.getElementById("providerFilterSelect").addEventListener("change", e => {
+      state.providerFilter = e.target.value;
+      renderJobList();
+    });
+
+    // Poll Now
+    document.getElementById("btnPollNow").addEventListener("click", async () => {
+      const btn = document.getElementById("btnPollNow");
+      btn.disabled = true;
+      btn.textContent = "Scraping Fresh PM/PgM/PjM Jobs...";
+      try {
+        await apiRequest("/api/poll?freshness_hours=24", { method: "POST" });
+        await syncFromBackend();
+        showToast(`Scrape complete! ${state.jobs.length} fresh PM/PgM/PjM jobs loaded.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Scrape Fresh <=24h PM Jobs";
+      }
+    });
+
+    // Save One-Time Candidate Profile
+    document.getElementById("btnSaveCandidateProfile").addEventListener("click", async () => {
+      const payload = {};
+      PROFILE_FIELD_KEYS.forEach(k => {
+        const el = document.getElementById("prof_" + k);
+        if (el) payload[k] = el.value.trim();
+      });
+      const resp = await apiRequest("/api/profile/details", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        await syncFromBackend();
+        showToast(`Saved your profile! Synced ${data.memory_synced || 0} answers to your Auto-Fill Memory Bank.`);
+      }
+    });
+
+    // Upload Base Resume
+    document.getElementById("resumeFileInput").addEventListener("change", () => document.getElementById("btnUploadResume").click());
+    document.getElementById("btnUploadResume").addEventListener("click", async () => {
+      const fileInput = document.getElementById("resumeFileInput");
+      if (!fileInput.files || fileInput.files.length === 0) {
+        showToast("Select your PDF, DOCX, or TXT resume file first!");
+        return;
+      }
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const b64 = String(reader.result).split(",")[1] || "";
+        const resp = await apiRequest("/api/profile/upload-resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, content_base64: b64 })
+        });
+        const data = await resp.json();
+        if (resp.ok && data.uploaded_resume) {
+          state.uploadedResume = data.uploaded_resume;
+          state.profileFormLoaded = false;
+          document.getElementById("rawResumeTextarea").value = state.uploadedResume.raw_text || "";
+          await syncFromBackend();
+          showToast(`Uploaded ${file.name}! Ready to tailor for PM / Program / Project Manager roles.`);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnSaveRawResumeText").addEventListener("click", async () => {
+      const rawText = document.getElementById("rawResumeTextarea").value;
+      if (!rawText.trim()) {
+        showToast("Paste your resume text first!");
+        return;
+      }
+      const b64 = btoa(unescape(encodeURIComponent(rawText)));
+      const resp = await apiRequest("/api/profile/upload-resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: "pasted_base_resume.txt", content_base64: b64 })
+      });
+      if (resp.ok) {
+        await syncFromBackend();
+        showToast("Saved base resume text!");
+      }
+    });
+
+    // Manual Q&A Memory Add
+    document.getElementById("btnAddMemPair").addEventListener("click", async () => {
+      const q = document.getElementById("newMemQuestion").value.trim();
+      const a = document.getElementById("newMemAnswer").value.trim();
+      if (!q || !a) {
+        showToast("Enter both a question and an answer!");
+        return;
+      }
+      const resp = await apiRequest("/api/extension/learn-answers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pairs: [{ question: q, answer: a, field_type: "text" }] })
+      });
+      if (resp.ok) {
+        document.getElementById("newMemQuestion").value = "";
+        document.getElementById("newMemAnswer").value = "";
+        await syncFromBackend();
+        showToast("Saved Q&A to your Memory Bank!");
+      }
+    });
+
+    // Save Per-User API Keys & Settings
+    document.getElementById("btnSaveSettings").addEventListener("click", async () => {
+      const payload = {
+        llm_provider: document.getElementById("settingLlmProvider").value,
+        llm_model: document.getElementById("settingLlmModel").value,
+        openai_api_key: document.getElementById("settingOpenaiKey").value,
+        anthropic_api_key: document.getElementById("settingAnthropicKey").value,
+        poll_interval_minutes: Number(document.getElementById("settingPollInterval").value || 10),
+        freshness_window_hours: 24,
+        telegram_bot_token: document.getElementById("settingTelegramToken").value,
+        telegram_chat_id: document.getElementById("settingTelegramChatId").value
+      };
+      const resp = await apiRequest("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        document.getElementById("settingOpenaiKey").value = "";
+        document.getElementById("settingAnthropicKey").value = "";
+        document.getElementById("settingTelegramToken").value = "";
+        await loadSettingsOnce();
+        await syncFromBackend();
+        showToast("Saved your personal LLM API key & settings!");
+      }
+    });
+
+    document.getElementById("btnTestTelegram").addEventListener("click", async () => {
+      const resp = await apiRequest("/api/notify/test", { method: "POST" });
+      const data = await resp.json();
+      if (data.detected_chat_id) {
+        document.getElementById("settingTelegramChatId").value = data.detected_chat_id;
+      }
+      showToast(`Telegram: ${data.telegram_detail || (data.telegram_sent ? "Delivered!" : "Check Bot Token")}`);
+    });
+
+    syncUserKeyDisplays();
+    renderAll();
+    if (IS_CONNECTED_BACKEND) {
+      loadSettingsOnce();
+      syncFromBackend();
+      setInterval(syncFromBackend, 15000);
+    }
+  </script>
+</body>
+</html>
