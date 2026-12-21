@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "PM Job Copilot Extension (AWS Multi-User)",
+  "version": "7.1.0",
+  "description": "Connects to your PM Job Copilot server (AWS or local) to tailor resumes, auto-fill Product/Program/Project Manager applications, and learn new answers automatically.",
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PM Job Copilot Auto-Applier"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}
